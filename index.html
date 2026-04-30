@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Ruta Granada</title>
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --light-green: #e8f5e9;
+            --accent-green: #4caf50;
+            --dark-gray: #333;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: var(--dark-gray);
+        }
+
+        header {
+            background-color: var(--primary-green);
+            color: var(--white);
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: var(--primary-green);
+            border-bottom: 2px solid var(--light-green);
+            padding-bottom: 0.5rem;
+        }
+
+        form div {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        #destinations-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            background: var(--light-green);
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-group input {
+            margin-right: 10px;
+        }
+
+        button {
+            background-color: var(--accent-green);
+            color: var(--white);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--primary-green);
+        }
+
+        #results-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border: 2px solid var(--accent-green);
+            border-radius: 8px;
+            background-color: var(--light-green);
+        }
+
+        #route-output {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        #stats-output p {
+            margin: 0.5rem 0;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin: 1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Eco Ruta Granada</h1>
+        <p>Optimiza tu viaje, ahorra tiempo y dinero.</p>
+    </header>
+
+    <main>
+        <section id="input-section">
+            <h2>Selecciona tus destinos</h2>
+            <form id="route-form">
+                <div>
+                    <label for="start-point">Punto de Partida:</label>
+                    <select id="start-point" required>
+                        <option value="">Seleccione un punto...</option>
+                    </select>
+                </div>
+                <div id="destinations-list">
+                    <p>Selecciona los puntos a visitar:</p>
+                    <!-- Checkboxes will be added here -->
+                </div>
+                <div>
+                    <label for="fuel-efficiency">Eficiencia de combustible (km/l):</label>
+                    <input type="number" id="fuel-efficiency" value="12" step="0.1">
+                </div>
+                <button type="submit">Calcular Ruta Optimizada</button>
+            </form>
+        </section>
+
+        <section id="results-section" style="display: none;">
+            <h2>Tu Eco Ruta Optimizada</h2>
+            <div id="route-output"></div>
+            <div id="stats-output">
+                <p><strong>Distancia total:</strong> <span id="total-distance"></span> km</p>
+                <p><strong>Tiempo estimado:</strong> <span id="total-time"></span> minutos</p>
+                <p><strong>Consumo de combustible:</strong> <span id="total-fuel"></span> litros</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Eco Ruta Granada - Cuidando el medio ambiente.</p>
+    </footer>
+
+    <script>
+        const DESTINATIONS = {
+            "Parque Central / Catedral": [11.9300, -85.9536],
+            "Calle La Calzada": [11.9298, -85.9515],
+            "Fortaleza La Pólvora": [11.9333, -85.9611],
+            "Iglesia La Merced": [11.9314, -85.9567],
+            "Iglesia de Guadalupe": [11.9288, -85.9463],
+            "Malecón / Lago Cocibolca": [11.9275, -85.9389],
+            "Convento San Francisco": [11.9320, -85.9520],
+            "Xalteva": [11.9310, -85.9590],
+            "Supermercado La Colonia": [11.9315, -85.9500],
+            "Escuela Taller Granada": [11.9340, -85.9550],
+            "Barrio Santa Lucía": [11.9360, -85.9650]
+        };
+
+        function calculateDistance(coord1, coord2) {
+            const R = 6371; // Radio de la Tierra en km
+            const dLat = (coord2[0] - coord1[0]) * Math.PI / 180;
+            const dLon = (coord2[1] - coord1[1]) * Math.PI / 180;
+            const a =
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(coord1[0] * Math.PI / 180) * Math.cos(coord2[0] * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function estimateFuel(distanceKm, kmPerLiter = 12) {
+            return distanceKm / kmPerLiter;
+        }
+
+        function estimateTime(distanceKm, avgSpeedKmh = 30) {
+            return (distanceKm / avgSpeedKmh) * 60;
+        }
+
+        function getPermutations(array) {
+            let result = [];
+
+            function permute(arr, m = []) {
+                if (arr.length === 0) {
+                    result.push(m);
+                } else {
+                    for (let i = 0; i < arr.length; i++) {
+                        let curr = arr.slice();
+                        let next = curr.splice(i, 1);
+                        permute(curr.slice(), m.concat(next));
+                    }
+                }
+            }
+
+            permute(array);
+            return result;
+        }
+
+        function optimizeRoute(startName, selectedNames) {
+            if (selectedNames.length === 0) return [[startName], 0];
+
+            const permutations = getPermutations(selectedNames);
+            let minDistance = Infinity;
+            let bestRoute = null;
+
+            const startCoord = DESTINATIONS[startName];
+
+            permutations.forEach(perm => {
+                let currentDistance = 0;
+                let currentCoord = startCoord;
+
+                perm.forEach(name => {
+                    const nextCoord = DESTINATIONS[name];
+                    currentDistance += calculateDistance(currentCoord, nextCoord);
+                    currentCoord = nextCoord;
+                });
+
+                if (currentDistance < minDistance) {
+                    minDistance = currentDistance;
+                    bestRoute = [startName, ...perm];
+                }
+            });
+
+            return [bestRoute, minDistance];
+        }
+
+        // UI Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const startPointSelect = document.getElementById('start-point');
+            const destinationsList = document.getElementById('destinations-list');
+            const routeForm = document.getElementById('route-form');
+            const resultsSection = document.getElementById('results-section');
+            const routeOutput = document.getElementById('route-output');
+            const totalDistanceSpan = document.getElementById('total-distance');
+            const totalTimeSpan = document.getElementById('total-time');
+            const totalFuelSpan = document.getElementById('total-fuel');
+
+            // Populate destinations
+            Object.keys(DESTINATIONS).forEach(name => {
+                // Populate Start Point Select
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                startPointSelect.appendChild(option);
+
+                // Populate Destinations Checkboxes
+                const div = document.createElement('div');
+                div.className = 'checkbox-group';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'destinations';
+                checkbox.value = name;
+                checkbox.id = `dest-${name}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `dest-${name}`;
+                label.textContent = name;
+
+                div.appendChild(checkbox);
+                div.appendChild(label);
+                destinationsList.appendChild(div);
+            });
+
+            routeForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const startName = startPointSelect.value;
+                const fuelEfficiency = parseFloat(document.getElementById('fuel-efficiency').value) || 12;
+
+                const selectedCheckboxes = document.querySelectorAll('input[name="destinations"]:checked');
+                let selectedNames = Array.from(selectedCheckboxes).map(cb => cb.value);
+
+                // Remove start point from selected destinations if it's there
+                selectedNames = selectedNames.filter(name => name !== startName);
+
+                if (selectedNames.length === 0) {
+                    alert("Por favor selecciona al menos un destino adicional.");
+                    return;
+                }
+
+                const [route, totalDistance] = optimizeRoute(startName, selectedNames);
+                const totalFuel = estimateFuel(totalDistance, fuelEfficiency);
+                const totalTime = estimateTime(totalDistance);
+
+                // Display Results
+                routeOutput.textContent = route.join(' → ');
+                totalDistanceSpan.textContent = totalDistance.toFixed(2);
+                totalFuelSpan.textContent = totalFuel.toFixed(2);
+                totalTimeSpan.textContent = totalTime.toFixed(1);
+
+                resultsSection.style.display = 'block';
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
