@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoRuta - Optimiza tus Recorridos</title>
+  <style>
+    :root {
+      --primary: #e63939;
+      --dark: #1d3557;
+      --light: #f1faee;
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: #f8f9fa;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(135deg, var(--dark), var(--primary));
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    h1, h2 { text-align: center; color: var(--dark); }
+    .input-section {
+      margin: 20px 0;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      margin: 8px 5px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #c1121f; }
+    #destinos-list {
+      list-style: none;
+      padding: 0;
+    }
+    #destinos-list li {
+      background: #f1faee;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ruta {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border-left: 6px solid var(--primary);
+    }
+    .map-placeholder {
+      height: 300px;
+      background: #ddd;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #666;
+      margin: 20px 0;
+    }
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: var(--dark);
+      color: white;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🌿 EcoRuta</div>
+    <p>Granada - Nicaragua | Optimiza tus recorridos con múltiples destinos</p>
+  </header>
+
+  <div class="container">
+    <h1>Planifica tu Ruta Inteligente</h1>
+    <p style="text-align:center;">Ingresa tus destinos y EcoRuta los ordenará de forma más eficiente.</p>
+
+    <div class="input-section">
+      <h2>Agregar Destinos</h2>
+      <input type="text" id="nuevo-destino" placeholder="Ej: Supermercado La Colonia, Granada" />
+      <button onclick="agregarDestino()">+ Agregar Destino</button>
+    </div>
+
+    <h2>Destinos Agregados (<span id="contador">0</span>)</h2>
+    <ul id="destinos-list"></ul>
+
+    <div style="text-align:center;">
+      <button onclick="calcularRuta()" style="font-size:1.1rem; padding:14px 30px;">
+        🚀 Calcular Ruta Óptima
+      </button>
+      <button onclick="limpiarTodo()" style="background:#6c757d;">
+        Limpiar Todo
+      </button>
+    </div>
+
+    <div id="resultado" class="ruta" style="display:none;">
+      <h2>✅ Tu Ruta Optimizada</h2>
+      <ol id="ruta-ordenada"></ol>
+      <div class="map-placeholder">
+        📍 Mapa con ruta (Integración con Google Maps / Mapbox en versión real)
+      </div>
+      <p><strong>Tiempo estimado:</strong> <span id="tiempo-estimado">~28 minutos</span></p>
+      <p><strong>Distancia total:</strong> <span id="distancia-total">~6.8 km</span></p>
+      <p><strong>Ahorro estimado:</strong> <span style="color:green;">12 minutos y combustible</span></p>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>EcoRuta</strong> - Prototipo desarrollado según el proyecto universitario</p>
+    <p>Optimiza tiempo • Ahorra combustible • Reduce estrés</p>
+  </footer>
+
+  <script>
+    let destinos = [];
+
+    function agregarDestino() {
+      const input = document.getElementById('nuevo-destino');
+      const texto = input.value.trim();
+      
+      if (texto === '') {
+        alert('Por favor ingresa un destino');
+        return;
+      }
+
+      destinos.push(texto);
+      input.value = '';
+      renderizarDestinos();
+    }
+
+    function renderizarDestinos() {
+      const lista = document.getElementById('destinos-list');
+      lista.innerHTML = '';
+      
+      destinos.forEach((destino, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          ${index + 1}. ${destino}
+          <button onclick="eliminarDestino(${index})" style="background:#dc3545; padding:5px 10px; font-size:0.9rem;">Eliminar</button>
+        `;
+        lista.appendChild(li);
+      });
+
+      document.getElementById('contador').textContent = destinos.length;
+    }
+
+    function eliminarDestino(index) {
+      destinos.splice(index, 1);
+      renderizarDestinos();
+    }
+
+    function calcularRuta() {
+      if (destinos.length < 2) {
+        alert('Necesitas al menos 2 destinos para calcular la ruta óptima.');
+        return;
+      }
+
+      // Simulación de algoritmo de reordenamiento (en versión real usarías TSP o Google OR-Tools)
+      const rutaOrdenada = [...destinos]; // Aquí iría el algoritmo real
+
+      const listaRuta = document.getElementById('ruta-ordenada');
+      listaRuta.innerHTML = '';
+
+      rutaOrdenada.forEach((destino, i) => {
+        const li = document.createElement('li');
+        li.textContent = `${i + 1}. ${destino}`;
+        listaRuta.appendChild(li);
+      });
+
+      document.getElementById('resultado').style.display = 'block';
+      
+      // Scroll suave al resultado
+      document.getElementById('resultado').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function limpiarTodo() {
+      if (confirm('¿Estás seguro de eliminar todos los destinos?')) {
+        destinos = [];
+        renderizarDestinos();
+        document.getElementById('resultado').style.display = 'none';
+      }
+    }
+
+    // Permitir agregar con Enter
+    document.getElementById('nuevo-destino').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') agregarDestino();
+    });
+  </script>
+</body>
+</html>
