@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eco Ruta Granada</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <style>
         :root {
             --primary-green: #2e7d32;
@@ -121,6 +123,14 @@
             font-size: 1.1rem;
         }
 
+        #map {
+            height: 400px;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            border: 2px solid var(--accent-green);
+        }
+
         footer {
             text-align: center;
             padding: 2rem;
@@ -166,6 +176,7 @@
 
         <section id="results-section" style="display: none;">
             <h2>Tu Eco Ruta Optimizada</h2>
+            <div id="map"></div>
             <div id="route-output"></div>
             <div id="stats-output">
                 <p><strong>Distancia total:</strong> <span id="total-distance"></span> km</p>
@@ -262,6 +273,18 @@
         }
 
         // UI Logic
+        let map;
+        let routeLayer;
+
+        function initMap() {
+            // Granada, Nicaragua coordinates: 11.93, -85.95
+            map = L.map('map').setView([11.93, -85.95], 14);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const startPointSelect = document.getElementById('start-point');
             const destinationsList = document.getElementById('destinations-list');
@@ -315,9 +338,45 @@
                     return;
                 }
 
+                if (selectedNames.length > 8) {
+                    alert("Para garantizar el rendimiento, selecciona un máximo de 8 destinos adicionales.");
+                    return;
+                }
+
                 const [route, totalDistance] = optimizeRoute(startName, selectedNames);
                 const totalFuel = estimateFuel(totalDistance, fuelEfficiency);
                 const totalTime = estimateTime(totalDistance);
+
+                // Update Map
+                resultsSection.style.display = 'block';
+                if (!map) {
+                    initMap();
+                } else {
+                    map.invalidateSize();
+                }
+
+                if (routeLayer) {
+                    map.removeLayer(routeLayer);
+                }
+
+                const latlngs = route.map(name => DESTINATIONS[name]);
+                routeLayer = L.featureGroup();
+
+                // Add markers
+                route.forEach((name, index) => {
+                    const marker = L.marker(DESTINATIONS[name])
+                        .bindPopup(`${index + 1}. ${name}`)
+                        .addTo(routeLayer);
+                    if (index === 0) {
+                        marker.setOpacity(0.8); // Start point
+                    }
+                });
+
+                // Add polyline
+                L.polyline(latlngs, {color: 'green', weight: 5, opacity: 0.7}).addTo(routeLayer);
+
+                routeLayer.addTo(map);
+                map.fitBounds(routeLayer.getBounds(), { padding: [50, 50] });
 
                 // Display Results
                 routeOutput.textContent = route.join(' → ');
@@ -325,7 +384,6 @@
                 totalFuelSpan.textContent = totalFuel.toFixed(2);
                 totalTimeSpan.textContent = totalTime.toFixed(1);
 
-                resultsSection.style.display = 'block';
                 resultsSection.scrollIntoView({ behavior: 'smooth' });
             });
         });
