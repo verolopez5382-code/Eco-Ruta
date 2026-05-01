@@ -157,10 +157,11 @@
             <h2>Selecciona tus destinos</h2>
             <form id="route-form">
                 <div>
-                    <label for="start-point">Punto de Partida:</label>
+                    <label for="start-point">Punto de Origen (Granada):</label>
                     <select id="start-point" required>
-                        <option value="">Seleccione un punto...</option>
+                        <option value="">Seleccione el punto de partida...</option>
                     </select>
+                    <small style="display: block; margin-top: 0.5rem; color: #666;">Elige dónde inicia tu recorrido.</small>
                 </div>
                 <div id="destinations-list">
                     <p>Selecciona los puntos a visitar:</p>
@@ -201,8 +202,13 @@
             "Convento San Francisco": [11.9320, -85.9520],
             "Xalteva": [11.9310, -85.9590],
             "Supermercado La Colonia": [11.9315, -85.9500],
+            "Supermercado PALÍ": [11.9355, -85.9540],
             "Escuela Taller Granada": [11.9340, -85.9550],
-            "Barrio Santa Lucía": [11.9360, -85.9650]
+            "Colegio Salesiano": [11.9310, -85.9620],
+            "Barrio Santa Lucía": [11.9360, -85.9650],
+            "Barrio El Pantanal": [11.9420, -85.9700],
+            "Hospital Amistad Japón Nicaragua": [11.9410, -85.9450],
+            "Cementerio General": [11.9350, -85.9680]
         };
 
         function calculateDistance(coord1, coord2) {
@@ -364,16 +370,33 @@
 
                 // Add markers
                 route.forEach((name, index) => {
-                    const marker = L.marker(DESTINATIONS[name])
-                        .bindPopup(`${index + 1}. ${name}`)
-                        .addTo(routeLayer);
+                    let markerOptions = {};
                     if (index === 0) {
-                        marker.setOpacity(0.8); // Start point
+                        // Custom icon for start point (red marker)
+                        const redIcon = new L.Icon({
+                            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+                            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                            iconSize: [25, 41],
+                            iconAnchor: [12, 41],
+                            popupAnchor: [1, -34],
+                            shadowSize: [41, 41]
+                        });
+                        markerOptions.icon = redIcon;
                     }
+
+                    const marker = L.marker(DESTINATIONS[name], markerOptions)
+                        .bindPopup(index === 0 ? `<strong>Origen:</strong> ${name}` : `<strong>Destino ${index}:</strong> ${name}`)
+                        .addTo(routeLayer);
                 });
 
                 // Add polyline
-                L.polyline(latlngs, {color: 'green', weight: 5, opacity: 0.7}).addTo(routeLayer);
+                L.polyline(latlngs, {
+                    color: 'var(--primary-green)',
+                    weight: 6,
+                    opacity: 0.8,
+                    dashArray: '10, 10',
+                    lineJoin: 'round'
+                }).addTo(routeLayer);
 
                 routeLayer.addTo(map);
                 map.fitBounds(routeLayer.getBounds(), { padding: [50, 50] });
