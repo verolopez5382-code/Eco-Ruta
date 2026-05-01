@@ -3,390 +3,250 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eco Ruta Granada</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <title>EcoRuta - Granada, Nicaragua</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
-        :root {
-            --primary-green: #2e7d32;
-            --light-green: #e8f5e9;
-            --accent-green: #4caf50;
-            --dark-gray: #333;
-            --white: #ffffff;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f7f6;
-            color: var(--dark-gray);
-        }
-
-        header {
-            background-color: var(--primary-green);
-            color: var(--white);
-            padding: 2rem 1rem;
-            text-align: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 2.5rem;
-        }
-
-        main {
-            max-width: 800px;
-            margin: 2rem auto;
-            padding: 2rem;
-            background-color: var(--white);
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        h2 {
-            color: var(--primary-green);
-            border-bottom: 2px solid var(--light-green);
-            padding-bottom: 0.5rem;
-        }
-
-        form div {
-            margin-bottom: 1.5rem;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: bold;
-        }
-
-        select, input[type="number"] {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-
-        #destinations-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 10px;
-            background: var(--light-green);
-            padding: 1rem;
-            border-radius: 4px;
-        }
-
-        .checkbox-group {
-            display: flex;
-            align-items: center;
-        }
-
-        .checkbox-group input {
-            margin-right: 10px;
-        }
-
-        button {
-            background-color: var(--accent-green);
-            color: var(--white);
-            padding: 1rem 2rem;
-            border: none;
-            border-radius: 4px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            width: 100%;
-            transition: background-color 0.3s ease;
-        }
-
-        button:hover {
-            background-color: var(--primary-green);
-        }
-
-        #results-section {
-            margin-top: 2rem;
-            padding: 1.5rem;
-            border: 2px solid var(--accent-green);
-            border-radius: 8px;
-            background-color: var(--light-green);
-        }
-
-        #route-output {
-            font-size: 1.2rem;
-            margin-bottom: 1.5rem;
-            font-weight: bold;
-        }
-
-        #stats-output p {
-            margin: 0.5rem 0;
-            font-size: 1.1rem;
-        }
-
-        #map {
-            height: 400px;
-            width: 100%;
-            margin-bottom: 1.5rem;
-            border-radius: 8px;
-            border: 2px solid var(--accent-green);
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            font-size: 0.9rem;
-            color: #777;
-        }
-
-        @media (max-width: 600px) {
-            main {
-                margin: 1rem;
-                padding: 1rem;
-            }
-        }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f8f9fa; }
+        header { background: #e63939; color: white; padding: 1rem; text-align: center; }
+        #map { height: 65vh; margin: 10px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .controls { padding: 15px; background: white; margin: 10px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        button { background: #e63939; color: white; border: none; padding: 12px 20px; margin: 5px; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+        button:hover { background: #c1121f; }
+        input { padding: 12px; width: 55%; margin-right: 8px; border: 1px solid #ccc; border-radius: 8px; }
+        ul { list-style: none; padding: 0; }
+        li { background: #f1faee; margin: 8px 0; padding: 12px; border-radius: 8px; }
+        .info { margin-top: 15px; padding: 15px; background: #e9f5e9; border-radius: 8px; font-weight: bold; color: #1d3557; }
+        .loading { color: #e63939; }
     </style>
 </head>
 <body>
-    <header>
-        <h1>Eco Ruta Granada</h1>
-        <p>Optimiza tu viaje, ahorra tiempo y dinero.</p>
-    </header>
 
-    <main>
-        <section id="input-section">
-            <h2>Selecciona tus destinos</h2>
-            <form id="route-form">
-                <div>
-                    <label for="start-point">Punto de Partida:</label>
-                    <select id="start-point" required>
-                        <option value="">Seleccione un punto...</option>
-                    </select>
-                </div>
-                <div id="destinations-list">
-                    <p>Selecciona los puntos a visitar:</p>
-                    <!-- Checkboxes will be added here -->
-                </div>
-                <div>
-                    <label for="fuel-efficiency">Eficiencia de combustible (km/l):</label>
-                    <input type="number" id="fuel-efficiency" value="12" step="0.1">
-                </div>
-                <button type="submit">Calcular Ruta Optimizada</button>
-            </form>
-        </section>
+<header>
+    <h1>🌿 EcoRuta</h1>
+    <p>Optimiza recorridos con múltiples destinos • Granada, Nicaragua</p>
+</header>
 
-        <section id="results-section" style="display: none;">
-            <h2>Tu Eco Ruta Optimizada</h2>
-            <div id="map"></div>
-            <div id="route-output"></div>
-            <div id="stats-output">
-                <p><strong>Distancia total:</strong> <span id="total-distance"></span> km</p>
-                <p><strong>Tiempo estimado:</strong> <span id="total-time"></span> minutos</p>
-                <p><strong>Consumo de combustible:</strong> <span id="total-fuel"></span> litros</p>
-            </div>
-        </section>
-    </main>
+<div class="controls">
+    <h3>Agrega destinos por nombre</h3>
+    <input type="text" id="address" placeholder="Ej: Parque Central, Calle La Calzada, Barrio La Estación, Malecón">
+    <button onclick="searchAndAddDestination()">➕ Agregar por nombre</button>
+    <button onclick="loadGranadaExamples()">📍 Ejemplos reales de Granada</button>
+    <button onclick="drawRoute()">🔄 Trazar Ruta</button>
+    <button onclick="clearAll()">🗑️ Limpiar Todo</button>
 
-    <footer>
-        <p>&copy; 2023 Eco Ruta Granada - Cuidando el medio ambiente.</p>
-    </footer>
+    <h4>Destinos agregados:</h4>
+    <ul id="destinosList"></ul>
 
-    <script>
-        const DESTINATIONS = {
-            "Parque Central / Catedral": [11.9300, -85.9536],
-            "Calle La Calzada": [11.9298, -85.9515],
-            "Fortaleza La Pólvora": [11.9333, -85.9611],
-            "Iglesia La Merced": [11.9314, -85.9567],
-            "Iglesia de Guadalupe": [11.9288, -85.9463],
-            "Malecón / Lago Cocibolca": [11.9275, -85.9389],
-            "Convento San Francisco": [11.9320, -85.9520],
-            "Xalteva": [11.9310, -85.9590],
-            "Supermercado La Colonia": [11.9315, -85.9500],
-            "Escuela Taller Granada": [11.9340, -85.9550],
-            "Barrio Santa Lucía": [11.9360, -85.9650]
-        };
+    <div id="routeInfo" class="info"></div>
+</div>
 
-        function calculateDistance(coord1, coord2) {
-            const R = 6371; // Radio de la Tierra en km
-            const dLat = (coord2[0] - coord1[0]) * Math.PI / 180;
-            const dLon = (coord2[1] - coord1[1]) * Math.PI / 180;
-            const a =
-                Math.sin(dLat/2) * Math.sin(dLat/2) +
-                Math.cos(coord1[0] * Math.PI / 180) * Math.cos(coord2[0] * Math.PI / 180) *
-                Math.sin(dLon/2) * Math.sin(dLon/2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-            return R * c;
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let map, markers = [], destinations = [];
+    let routeLayer = null;
+    const granadaCenter = [11.9298, -85.9565];
+
+    function initMap() {
+        map = L.map('map').setView(granadaCenter, 15);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        map.on('click', function(e) {
+            const lat = e.latlng.lat.toFixed(5);
+            const lng = e.latlng.lng.toFixed(5);
+            addMarker(lat, lng, `Punto manual (${lat}, ${lng})`);
+        });
+    }
+
+    async function searchAndAddDestination() {
+        const query = document.getElementById('address').value.trim();
+        if (!query) return alert("Escribe el nombre de una calle, barrio o lugar");
+
+        const routeInfoLoading = document.getElementById('routeInfo');
+        routeInfoLoading.innerHTML = '';
+        const loadingSpan = document.createElement('span');
+        loadingSpan.className = 'loading';
+        loadingSpan.textContent = `🔍 Buscando "${query}" en Granada...`;
+        routeInfoLoading.appendChild(loadingSpan);
+
+        try {
+            // Geocodificación con Nominatim (OpenStreetMap)
+            const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ", Granada, Nicaragua")}&limit=1`;
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (data && data.length > 0) {
+                const lat = parseFloat(data[0].lat);
+                const lon = parseFloat(data[0].lon);
+                const displayName = data[0].display_name.split(',')[0];
+                addMarker(lat, lon, displayName || query);
+            } else {
+                // Si no encuentra, coloca cerca del centro
+                const lat = granadaCenter[0] + (Math.random() * 0.008 - 0.004);
+                const lng = granadaCenter[1] + (Math.random() * 0.008 - 0.004);
+                addMarker(lat, lng, query + " (aprox.)");
+            }
+        } catch (e) {
+            alert("Error al buscar la dirección. Se colocará cerca del centro.");
+            const lat = granadaCenter[0] + (Math.random() * 0.008 - 0.004);
+            const lng = granadaCenter[1] + (Math.random() * 0.008 - 0.004);
+            addMarker(lat, lng, query);
         }
 
-        function estimateFuel(distanceKm, kmPerLiter = 12) {
-            return distanceKm / kmPerLiter;
-        }
+        document.getElementById('address').value = '';
+        document.getElementById('routeInfo').innerHTML = '';
+    }
 
-        function estimateTime(distanceKm, avgSpeedKmh = 30) {
-            return (distanceKm / avgSpeedKmh) * 60;
-        }
+    function addMarker(lat, lng, title) {
+        const marker = L.marker([lat, lng]).addTo(map)
+            .bindPopup(`<b>${title}</b>`).openPopup();
+        markers.push(marker);
+        destinations.push({lat, lng, title});
+        updateList();
+    }
 
-        function getPermutations(array) {
-            let result = [];
+    function loadGranadaExamples() {
+        clearAll();
+        const examples = [
+            {lat: 11.9298, lng: -85.9565, title: "Parque Central Colón"},
+            {lat: 11.9292, lng: -85.9560, title: "Catedral de Granada"},
+            {lat: 11.9275, lng: -85.9520, title: "Malecón de Granada"},
+            {lat: 11.9330, lng: -85.9585, title: "Iglesia La Merced"},
+            {lat: 11.9250, lng: -85.9500, title: "Plaza de la Independencia"},
+            {lat: 11.9355, lng: -85.9600, title: "UNAN Granada"},
+            {lat: 11.9305, lng: -85.9550, title: "Calle La Calzada"}
+        ];
+        examples.forEach(p => addMarker(p.lat, p.lng, p.title));
+        map.fitBounds(markers.map(m => m.getLatLng()));
+    }
 
-            function permute(arr, m = []) {
-                if (arr.length === 0) {
-                    result.push(m);
-                } else {
-                    for (let i = 0; i < arr.length; i++) {
-                        let curr = arr.slice();
-                        let next = curr.splice(i, 1);
-                        permute(curr.slice(), m.concat(next));
-                    }
+    function updateList() {
+        const list = document.getElementById('destinosList');
+        list.innerHTML = '';
+        destinations.forEach((dest, i) => {
+            const li = document.createElement('li');
+            const titleSpan = document.createElement('span');
+            titleSpan.textContent = `${i+1}. ${dest.title} `;
+            const small = document.createElement('small');
+            small.textContent = `(${parseFloat(dest.lat).toFixed(4)}, ${parseFloat(dest.lng).toFixed(4)})`;
+            li.appendChild(titleSpan);
+            li.appendChild(small);
+            list.appendChild(li);
+        });
+    }
+
+    function getPermutations(array) {
+        let result = [];
+        function permute(arr, m = []) {
+            if (arr.length === 0) {
+                result.push(m);
+            } else {
+                for (let i = 0; i < arr.length; i++) {
+                    let curr = arr.slice();
+                    let next = curr.splice(i, 1);
+                    permute(curr.slice(), m.concat(next));
                 }
             }
-
-            permute(array);
-            return result;
         }
+        permute(array);
+        return result;
+    }
 
-        function optimizeRoute(startName, selectedNames) {
-            if (selectedNames.length === 0) return [[startName], 0];
+    function optimizeRoute(startNode, restNodes) {
+        const permutations = getPermutations(restNodes);
+        let minDistance = Infinity;
+        let bestRoute = [];
 
-            const permutations = getPermutations(selectedNames);
-            let minDistance = Infinity;
-            let bestRoute = null;
+        permutations.forEach(perm => {
+            let currentDistance = 0;
+            let currentPoint = L.latLng(startNode.lat, startNode.lng);
 
-            const startCoord = DESTINATIONS[startName];
-
-            permutations.forEach(perm => {
-                let currentDistance = 0;
-                let currentCoord = startCoord;
-
-                perm.forEach(name => {
-                    const nextCoord = DESTINATIONS[name];
-                    currentDistance += calculateDistance(currentCoord, nextCoord);
-                    currentCoord = nextCoord;
-                });
-
-                if (currentDistance < minDistance) {
-                    minDistance = currentDistance;
-                    bestRoute = [startName, ...perm];
-                }
+            perm.forEach(node => {
+                const nextPoint = L.latLng(node.lat, node.lng);
+                currentDistance += map.distance(currentPoint, nextPoint);
+                currentPoint = nextPoint;
             });
 
-            return [bestRoute, minDistance];
-        }
-
-        // UI Logic
-        let map;
-        let routeLayer;
-
-        function initMap() {
-            // Granada, Nicaragua coordinates: 11.93, -85.95
-            map = L.map('map').setView([11.93, -85.95], 14);
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            }).addTo(map);
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const startPointSelect = document.getElementById('start-point');
-            const destinationsList = document.getElementById('destinations-list');
-            const routeForm = document.getElementById('route-form');
-            const resultsSection = document.getElementById('results-section');
-            const routeOutput = document.getElementById('route-output');
-            const totalDistanceSpan = document.getElementById('total-distance');
-            const totalTimeSpan = document.getElementById('total-time');
-            const totalFuelSpan = document.getElementById('total-fuel');
-
-            // Populate destinations
-            Object.keys(DESTINATIONS).forEach(name => {
-                // Populate Start Point Select
-                const option = document.createElement('option');
-                option.value = name;
-                option.textContent = name;
-                startPointSelect.appendChild(option);
-
-                // Populate Destinations Checkboxes
-                const div = document.createElement('div');
-                div.className = 'checkbox-group';
-                const checkbox = document.createElement('input');
-                checkbox.type = 'checkbox';
-                checkbox.name = 'destinations';
-                checkbox.value = name;
-                checkbox.id = `dest-${name}`;
-
-                const label = document.createElement('label');
-                label.htmlFor = `dest-${name}`;
-                label.textContent = name;
-
-                div.appendChild(checkbox);
-                div.appendChild(label);
-                destinationsList.appendChild(div);
-            });
-
-            routeForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-
-                const startName = startPointSelect.value;
-                const fuelEfficiency = parseFloat(document.getElementById('fuel-efficiency').value) || 12;
-
-                const selectedCheckboxes = document.querySelectorAll('input[name="destinations"]:checked');
-                let selectedNames = Array.from(selectedCheckboxes).map(cb => cb.value);
-
-                // Remove start point from selected destinations if it's there
-                selectedNames = selectedNames.filter(name => name !== startName);
-
-                if (selectedNames.length === 0) {
-                    alert("Por favor selecciona al menos un destino adicional.");
-                    return;
-                }
-
-                if (selectedNames.length > 8) {
-                    alert("Para garantizar el rendimiento, selecciona un máximo de 8 destinos adicionales.");
-                    return;
-                }
-
-                const [route, totalDistance] = optimizeRoute(startName, selectedNames);
-                const totalFuel = estimateFuel(totalDistance, fuelEfficiency);
-                const totalTime = estimateTime(totalDistance);
-
-                // Update Map
-                resultsSection.style.display = 'block';
-                if (!map) {
-                    initMap();
-                } else {
-                    map.invalidateSize();
-                }
-
-                if (routeLayer) {
-                    map.removeLayer(routeLayer);
-                }
-
-                const latlngs = route.map(name => DESTINATIONS[name]);
-                routeLayer = L.featureGroup();
-
-                // Add markers
-                route.forEach((name, index) => {
-                    const marker = L.marker(DESTINATIONS[name])
-                        .bindPopup(`${index + 1}. ${name}`)
-                        .addTo(routeLayer);
-                    if (index === 0) {
-                        marker.setOpacity(0.8); // Start point
-                    }
-                });
-
-                // Add polyline
-                L.polyline(latlngs, {color: 'green', weight: 5, opacity: 0.7}).addTo(routeLayer);
-
-                routeLayer.addTo(map);
-                map.fitBounds(routeLayer.getBounds(), { padding: [50, 50] });
-
-                // Display Results
-                routeOutput.textContent = route.join(' → ');
-                totalDistanceSpan.textContent = totalDistance.toFixed(2);
-                totalFuelSpan.textContent = totalFuel.toFixed(2);
-                totalTimeSpan.textContent = totalTime.toFixed(1);
-
-                resultsSection.scrollIntoView({ behavior: 'smooth' });
-            });
+            if (currentDistance < minDistance) {
+                minDistance = currentDistance;
+                bestRoute = [startNode, ...perm];
+            }
         });
-    </script>
+
+        return { route: bestRoute, distance: minDistance };
+    }
+
+    function drawRoute() {
+        if (destinations.length < 2) {
+            return alert("Agrega al menos 2 destinos para trazar la ruta");
+        }
+
+        if (destinations.length > 9) {
+            return alert("Para garantizar el rendimiento, selecciona un máximo de 9 destinos.");
+        }
+
+        if (routeLayer) map.removeLayer(routeLayer);
+
+        const startNode = destinations[0];
+        const restNodes = destinations.slice(1);
+
+        const result = optimizeRoute(startNode, restNodes);
+        const optimizedDestinations = result.route;
+        const totalDist = result.distance;
+
+        const coords = optimizedDestinations.map(d => [d.lat, d.lng]);
+
+        routeLayer = L.polyline(coords, {
+            color: '#e63939',
+            weight: 8,
+            opacity: 0.9,
+            lineJoin: 'round'
+        }).addTo(map);
+
+        const routeInfo = document.getElementById('routeInfo');
+        routeInfo.innerHTML = '';
+
+        const successHeader = document.createElement('div');
+        successHeader.innerHTML = '✅ <strong>Ruta optimizada trazada correctamente</strong><br><br>';
+        routeInfo.appendChild(successHeader);
+
+        const destsP = document.createElement('div');
+        destsP.innerHTML = `• Destinos: <strong>${optimizedDestinations.length}</strong>`;
+        routeInfo.appendChild(destsP);
+
+        const distP = document.createElement('div');
+        distP.innerHTML = `• Distancia aproximada: <strong>${(totalDist/1000).toFixed(1)} km</strong>`;
+        routeInfo.appendChild(distP);
+
+        const orderP = document.createElement('div');
+        orderP.textContent = `• Orden optimizado: `;
+        const orderSpan = document.createElement('span');
+        orderSpan.textContent = optimizedDestinations.map(d => d.title).join(" → ");
+        orderP.appendChild(orderSpan);
+        routeInfo.appendChild(orderP);
+
+        map.fitBounds(coords);
+    }
+
+    function clearAll() {
+        if (routeLayer) map.removeLayer(routeLayer);
+        markers.forEach(m => map.removeLayer(m));
+        markers = [];
+        destinations = [];
+        document.getElementById('destinosList').innerHTML = '';
+        document.getElementById('routeInfo').innerHTML = '';
+    }
+
+    window.onload = initMap;
+</script>
+
+<p style="text-align:center; padding:15px; color:#555; font-size:0.9rem;">
+    EcoRuta Demo • Escribe nombres de calles o barrios (ej: "Calle La Calzada", "Barrio La Estación", "Malecón")
+</p>
+
 </body>
 </html>
